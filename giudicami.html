@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GIUDICAMI — Sottovalutato o sopravvalutato?</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0c10;--panel:#151821;--muted:#9ba3b4;--line:#292e3a;--white:#f7f8fb;--green:#1d9b69;--red:#d34d59;--accent:#a78bfa}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#25213c 0,#11131b 45%,var(--bg) 78%);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;display:flex;justify-content:center;padding:24px}
+.wrap{width:min(100%,760px);display:flex;flex-direction:column;min-height:calc(100vh - 48px)}header{display:flex;align-items:center;justify-content:space-between;margin:5px 0 24px}.brand{font-weight:950;letter-spacing:.13em;font-size:clamp(22px,4vw,30px)}.brand span{color:var(--accent)}.tag{font-size:11px;color:#c5b8ff;border:1px solid #554b78;border-radius:99px;padding:7px 11px;letter-spacing:.12em}
+.intro{text-align:center;margin:0 0 22px}.eyebrow{font-size:11px;letter-spacing:.2em;color:var(--muted);font-weight:700}.intro h1{font-size:clamp(24px,5vw,36px);margin:8px 0 5px;letter-spacing:-.04em}.intro p{margin:0;color:var(--muted);font-size:14px}
+.card{background:linear-gradient(145deg,#1b1e29,#12151d);border:1px solid var(--line);border-radius:24px;padding:14px;box-shadow:0 24px 70px #0008;overflow:hidden}.photo-wrap{height:clamp(280px,48vh,470px);background:#222633;border-radius:16px;overflow:hidden;position:relative;display:grid;place-items:center}.photo-wrap img{width:100%;height:100%;object-fit:cover;object-position:center 35%;display:block}.photo-wrap .placeholder{font-size:70px;color:#777}.person-info{text-align:center;padding:18px 8px 14px}.person-info h2{font-size:clamp(24px,5vw,34px);margin:0 0 5px;letter-spacing:-.035em}.person-info p{margin:0;color:var(--muted);font-size:13px}.source{font-size:11px;color:#9299aa;margin-top:8px}.source a{color:#c4b5fd;text-decoration:none}.source a:hover{text-decoration:underline}
+.question{text-align:center;font-size:14px;font-weight:750;letter-spacing:.08em;margin:12px 0}.votes{display:grid;grid-template-columns:1fr 1fr;gap:12px}.vote{border:0;border-radius:14px;color:white;font-size:clamp(12px,2.4vw,15px);font-weight:850;letter-spacing:.045em;padding:18px 10px;cursor:pointer;transition:transform .15s,filter .15s}.vote:hover{transform:translateY(-2px);filter:brightness(1.12)}.vote:active{transform:scale(.98)}.under{background:linear-gradient(135deg,#16845c,#25ad78)}.over{background:linear-gradient(135deg,#b93d4b,#e15b66)}.vote:disabled{opacity:.55;cursor:default}
+.controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:15px 0 4px}.secondary{background:#242938;border:1px solid #373e50;color:#e8eaf1;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer}.secondary:hover{background:#30364a}.stats{margin-top:16px;background:#11141c;border:1px solid var(--line);border-radius:16px;padding:15px}.stats-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.stats-title{font-size:12px;color:#c6cada;font-weight:800;letter-spacing:.1em}.total{font-size:12px;color:var(--muted)}.bar{height:11px;background:#37303a;border-radius:99px;overflow:hidden;display:flex}.bar-under{background:#25ad78;width:50%;transition:width .25s}.bar-over{background:#e15b66;flex:1}.percentages{display:flex;justify-content:space-between;font-size:12px;margin-top:8px;color:#d4d7e1}.percentages b{color:#fff}.message{text-align:center;min-height:20px;font-size:12px;color:#c4b5fd;margin-top:10px}.error{color:#ff9da5}.footer{text-align:center;color:#747d90;font-size:11px;margin-top:auto;padding-top:20px;line-height:1.6}.loader{width:26px;height:26px;border:3px solid #ffffff25;border-top-color:#c4b5fd;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:520px){body{padding:14px}.wrap{min-height:calc(100vh - 28px)}header{margin-bottom:20px}.card{padding:10px;border-radius:20px}.photo-wrap{height:42vh;min-height:260px}.vote{padding:16px 6px}.stats{padding:12px}}
+</style></head>
+<body><main class="wrap">
+<header><div class="brand">GIUDICAMI<span>.</span></div><div class="tag">IL TUO GIUDIZIO CONTA</div></header>
+<section class="intro"><div class="eyebrow">POP CULTURE · OPINIONI · DIBATTITO</div><h1>Tu cosa ne pensi?</h1><p>Ogni personaggio merita un giudizio. Il tuo qual è?</p></section>
+<section class="card" aria-live="polite">
+<div class="photo-wrap" id="photoWrap"><div class="loader" aria-label="Caricamento"></div></div>
+<div class="person-info"><h2 id="personName">Sto cercando un personaggio…</h2><p id="personDescription">Un attimo e si parte.</p><div class="source" id="photoCredit"></div></div>
+<div class="question">SECONDO TE È…</div>
+<div class="votes"><button class="vote under" id="underBtn" disabled>↓ &nbsp; SOTTOVALUTATO</button><button class="vote over" id="overBtn" disabled>↑ &nbsp; SOPRAVVALUTATO</button></div>
+<div class="controls"><button class="secondary" id="nextBtn">↻ &nbsp; CAMBIA PERSONAGGIO</button><button class="secondary" id="statsBtn">▤ &nbsp; I MIEI VOTI</button></div>
+<div class="message" id="message" role="status"></div>
+<div class="stats"><div class="stats-top"><div class="stats-title">I TUOI VOTI SU QUESTO PERSONAGGIO</div><div class="total" id="totalVotes">0 voti</div></div><div class="bar"><div class="bar-under" id="underBar"></div><div class="bar-over" id="overBar"></div></div><div class="percentages"><span>↓ Sottovalutato <b id="underPct">50%</b></span><span>↑ Sopravvalutato <b id="overPct">50%</b></span></div></div>
+</section>
+<footer class="footer">Le foto vengono cercate prima su Wikipedia e Wikimedia Commons; se non disponibili, il sito prova Openverse, che indicizza immagini con licenze aperte. Apri la fonte per verificare licenza e attribuzione.<br>I voti di questa demo vengono salvati solo nel tuo browser.</footer>
+</main>
+<script>
+const people=[
+['Leonardo DiCaprio','Attore'],['Taylor Swift','Cantautrice'],['Cristiano Ronaldo','Calciatore'],['Beyoncé','Cantante'],['Elon Musk','Imprenditore'],['Zendaya','Attrice'],['Brad Pitt','Attore'],['Rihanna','Cantante'],['Timothée Chalamet','Attore'],['Kylian Mbappé','Calciatore'],['Lady Gaga','Cantante e attrice'],['Keanu Reeves','Attore'],['Ariana Grande','Cantante'],['Robert Downey Jr.','Attore'],['Billie Eilish','Cantautrice'],['Tom Cruise','Attore'],['Shakira','Cantante'],['Drake','Rapper'],['Margot Robbie','Attrice'],['Harry Styles','Cantante'],['Federico Fellini','Regista'],['Giorgio Armani','Stilista'],['Måneskin','Gruppo musicale'],['Jannik Sinner','Tennista'],['Roberto Benigni','Attore e regista'],['Chiara Ferragni','Imprenditrice digitale'],['Maradona','Calciatore'],['Francesco Totti','Calciatore'],['Sophia Loren','Attrice'],['Mina','Cantante']
+];
+const $=id=>document.getElementById(id);let current=null,used=new Set(),busy=false;
+const key='giudicami_votes_v1';function getVotes(){try{return JSON.parse(localStorage.getItem(key)||'{}')}catch(e){return {}}}function saveVotes(v){try{localStorage.setItem(key,JSON.stringify(v))}catch(e){$('message').textContent='Il browser non permette di salvare i voti in questa modalità.'}}function clean(s){return String(s||'').replace(/<[^>]*>/g,'').trim()}
+function pickPerson(){let options=people.filter(p=>!used.has(p[0]));if(!options.length){used.clear();options=people.slice()}return options[Math.floor(Math.random()*options.length)]}
+async function wikipediaPhoto(name){
+  // Prima prova la pagina italiana; origin=* è necessario per le richieste API da altri siti.
+  try{
+    const title=name.replace(/ /g,'_');
+    const summary=await fetch('https://it.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title));
+    if(summary.ok){const d=await summary.json();const src=(d.originalimage&&d.originalimage.source)||(d.thumbnail&&d.thumbnail.source);if(src)return {src,title:d.title||name,description:d.description||'',page:(d.content_urls&&d.content_urls.desktop&&d.content_urls.desktop.page)||'https://it.wikipedia.org/wiki/'+encodeURIComponent(title),credit:'Wikipedia'};}
+  }catch(e){}
+  // Seconda ricerca direttamente su Wikimedia Commons.
+  try{
+    const q=new URLSearchParams({action:'query',generator:'search',gsrsearch:name+' portrait',gsrnamespace:'6',gsrlimit:'10',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'1000',format:'json',origin:'*'});
+    const r=await fetch('https://commons.wikimedia.org/w/api.php?'+q.toString());
+    if(r.ok){const j=await r.json();const pages=Object.values((j.query&&j.query.pages)||{});for(const pg of pages){const info=pg.imageinfo&&pg.imageinfo[0];if(info&&(info.thumburl||info.url)){const meta=info.extmetadata||{};return {src:info.thumburl||info.url,title:name,description:'',page:info.descriptionurl||'https://commons.wikimedia.org/',credit:'Wikimedia Commons'+(meta.LicenseShortName&&meta.LicenseShortName.value?' · '+clean(meta.LicenseShortName.value):'')};}}}
+  }catch(e){}
+  return null;
+}
+async function openversePhoto(name){
+  // Fallback su un motore di ricerca immagini aperte: non scarica immagini casuali protette da copyright.
+  const q=new URLSearchParams({q:name+' portrait',page_size:'20',mature:'false'});
+  const r=await fetch('https://api.openverse.org/v1/images/?'+q.toString());
+  if(!r.ok)throw Error('Ricerca immagini non disponibile');
+  const j=await r.json();const results=j.results||[];
+  for(const item of results){const src=item.thumbnail||item.url;if(src)return {src,title:name,description:'',page:item.foreign_landing_url||'https://openverse.org/',credit:'Openverse'+(item.license?' · licenza '+item.license.toUpperCase():'')+(item.attribution?' · '+clean(item.attribution):'')};}
+  return null;
+}
+function showImage(person,image){return new Promise((resolve,reject)=>{const img=document.createElement('img');img.alt='Foto di '+person;img.referrerPolicy='no-referrer';img.decoding='async';img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Immagine non caricata'));img.src=image.src;});}
+async function loadPerson(){if(busy)return;busy=true;$('underBtn').disabled=$('overBtn').disabled=true;$('message').classList.remove('error');$('message').textContent='';$('photoWrap').innerHTML='<div class="loader"></div>';$('personName').textContent='Sto cercando un personaggio…';$('personDescription').textContent='';$('photoCredit').textContent='';let p=pickPerson();used.add(p[0]);current=p;
+try{
+  let image=await wikipediaPhoto(p[0]);
+  if(image){try{var img=await showImage(p[0],image)}catch(e){image=null}}
+  if(!image){$('personName').textContent=p[0];$('personDescription').textContent='Cerco una foto anche su altri archivi…';image=await openversePhoto(p[0]);img=await showImage(p[0],image);}
+  $('photoWrap').innerHTML='';$('photoWrap').appendChild(img);$('personName').textContent=image.title||p[0];$('personDescription').textContent=p[1]+(image.description?' · '+image.description:'');
+  const link=document.createElement('a');link.href=image.page;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Fonte foto: '+image.credit+' ↗';$('photoCredit').innerHTML='';$('photoCredit').appendChild(link);$('underBtn').disabled=$('overBtn').disabled=false;renderStats(p[0]);
+}catch(e){$('photoWrap').innerHTML='<div class="placeholder">✦</div>';$('personName').textContent=p[0];$('personDescription').textContent=p[1];$('photoCredit').textContent='';$('message').classList.add('error');$('message').textContent='Non ho trovato una foto utilizzabile. Premi “Cambia personaggio” e ne cerco un altro.';$('underBtn').disabled=$('overBtn').disabled=true;renderStats(p[0]);}
+finally{busy=false}}
+
+function vote(type){if(!current||busy)return;const votes=getVotes();votes[current[0]]=votes[current[0]]||{under:0,over:0};votes[current[0]][type]++;saveVotes(votes);$('message').classList.remove('error');$('message').textContent='Voto registrato! Ecco il prossimo personaggio…';loadPerson()}
+function renderStats(name){const v=getVotes()[name]||{under:0,over:0};const total=v.under+v.over;const a=total?Math.round(v.under/total*100):50;const b=total?100-a:50;$('underPct').textContent=a+'%';$('overPct').textContent=b+'%';$('underBar').style.width=a+'%';$('overBar').style.width=b+'%';$('totalVotes').textContent=total+' vot'+(total===1?'o':'i')}
+function showMyVotes(){const all=getVotes();const rows=Object.entries(all).filter(([,v])=>v.under+v.over>0).sort((a,b)=>(b[1].under+b[1].over)-(a[1].under+a[1].over));if(!rows.length){$('message').textContent='Non hai ancora votato. Esprimi il primo giudizio!';return}const total=rows.reduce((s,[,v])=>s+v.under+v.over,0);$('message').textContent=`Hai espresso ${total} voti su ${rows.length} personaggi. I tuoi voti restano salvati su questo dispositivo.`}
+$('underBtn').addEventListener('click',()=>vote('under'));$('overBtn').addEventListener('click',()=>vote('over'));$('nextBtn').addEventListener('click',loadPerson);$('statsBtn').addEventListener('click',showMyVotes);loadPerson();
+</script></body></html>
